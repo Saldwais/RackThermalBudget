@@ -1,6 +1,8 @@
 # RackThermalBudget
 
-![RackThermalBudget marketing illustration](docs/marketing/project-cover.jpg)
+[![RackThermalBudget project showcase and documented evidence](docs/marketing/project-evidence.jpg)](https://github.com/Saldwais/RackThermalBudget/blob/main/validation/case-studies/lenovo-b200-mlperf-v51.md)
+
+**[Explore the documented evidence](https://github.com/Saldwais/RackThermalBudget/blob/main/validation/case-studies/lenovo-b200-mlperf-v51.md)** · [View original project artwork](docs/marketing/project-cover.jpg)
 
 [![CI](https://github.com/Saldwais/RackThermalBudget/actions/workflows/ci.yml/badge.svg)](https://github.com/Saldwais/RackThermalBudget/actions/workflows/ci.yml)
 
