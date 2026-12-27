@@ -35,6 +35,13 @@ class TestRack(unittest.TestCase):
     def test_invalid(self):
         for change in [dict(servers=0),dict(servers=True),dict(accelerator_full_w=40),dict(utilization=1.1),dict(pue=.9),dict(water_delta_c=0),dict(hours=8761),dict(kg_co2e_per_kwh=-1),dict(accelerator_idle_w=math.nan)]:
             with self.subTest(change=change),self.assertRaises(ValueError): replace(R,**change)
+    def test_huge_integer(self):
+        with self.assertRaises(ValueError): replace(R,other_server_w=10**400)
+    def test_monotonic_utilization(self):
+        outputs=[estimate(replace(R,utilization=x/100)) for x in range(101)]
+        self.assertTrue(all(b['it_kw']>=a['it_kw'] for a,b in zip(outputs,outputs[1:])))
+    def test_exact_limit(self):
+        e=estimate(replace(R,rack_power_limit_kw=16.34)); self.assertTrue(e['within_rack_limit']); self.assertAlmostEqual(e['rack_headroom_kw'],0)
     def test_cli(self):
         p=subprocess.run([sys.executable,str(ROOT/'rackbudget.py'),str(ROOT/'example.json'),'--sweep'],capture_output=True,text=True,check=True)
         self.assertEqual(len(json.loads(p.stdout)),5)
