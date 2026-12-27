@@ -1,5 +1,7 @@
 # RackThermalBudget
 
+![RackThermalBudget marketing illustration](docs/marketing/project-cover.jpg)
+
 [![CI](https://github.com/Saldwais/RackThermalBudget/actions/workflows/ci.yml/badge.svg)](https://github.com/Saldwais/RackThermalBudget/actions/workflows/ci.yml)
 
 An open-source, dependency-free **planning calculator** for the AI infrastructure energy/cooling gap. Estimate rack IT draw and headroom, facility-equivalent draw with PUE, ideal liquid heat-removal flow, energy cost and carbon intensity, then sweep utilization to reveal a constraint.
