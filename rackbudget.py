@@ -8,7 +8,9 @@ from pathlib import Path
 
 
 def number(value, name, minimum=0, maximum=math.inf):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a finite number")
+    if not minimum <= value <= maximum or not math.isfinite(value):
         raise ValueError(f"{name} must be a finite number")
     if not minimum <= value <= maximum:
         raise ValueError(f"{name} must be in [{minimum}, {maximum}]")
