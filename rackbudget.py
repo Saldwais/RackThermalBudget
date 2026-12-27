@@ -10,11 +10,35 @@ from pathlib import Path
 def number(value, name, minimum=0, maximum=math.inf):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a finite number")
-    if not minimum <= value <= maximum or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number")
     if not minimum <= value <= maximum:
         raise ValueError(f"{name} must be in [{minimum}, {maximum}]")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError(f"{name} must be a finite number")
     return float(value)
+
+
+def strict_json(text):
+    """Reject duplicate keys and nonfinite JSON values (including nested data)."""
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    def finite_float(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError("nonfinite JSON number")
+        return result
+    def invalid_constant(value):
+        raise ValueError(f"invalid JSON constant: {value}")
+    return json.loads(text, object_pairs_hook=pairs, parse_float=finite_float,
+                      parse_constant=invalid_constant)
 
 
 def integer(value, name, minimum=1, maximum=100_000):
@@ -100,11 +124,18 @@ def sensitivity(r: Rack) -> list:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", type=Path, help="JSON file matching Rack fields")
-    parser.add_argument("--sweep", action="store_true", help="Show five utilization levels")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sweep", action="store_true", help="Show five utilization levels")
+    mode.add_argument("--metered", action="store_true", help="Audit paired facility meters and optional liquid loops")
     args = parser.parse_args(argv)
     try:
-        r = Rack(**json.loads(args.scenario.read_text(encoding="utf-8")))
-        output = sensitivity(r) if args.sweep else estimate(r)
+        payload = strict_json(args.scenario.read_text(encoding="utf-8"))
+        if args.metered:
+            from metered import audit
+            output = audit(payload)
+        else:
+            r = Rack(**payload)
+            output = sensitivity(r) if args.sweep else estimate(r)
     except (ValueError, TypeError, OSError) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print(json.dumps(output, indent=2, allow_nan=False))

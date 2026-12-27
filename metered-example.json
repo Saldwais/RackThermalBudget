@@ -1,0 +1,59 @@
+{
+  "scope": "Synthetic example only: paired rack and site meter, two liquid observations",
+  "expected_pue": 1.2,
+  "expected_liquid_fraction": 0.8,
+  "samples": [
+    {
+      "sample_id": "synthetic-1",
+      "duration_hours": 1,
+      "it_kw": 10,
+      "site_kw": 12,
+      "meter_bounds": {
+        "it_abs_kw": 0.05,
+        "site_abs_kw": 0.05
+      },
+      "loops": [
+        {
+          "loop_id": "water",
+          "flow_l_min": 23,
+          "supply_c": 20,
+          "return_c": 25,
+          "specific_heat_kj_kg_k": 4.186,
+          "density_kg_l": 1,
+          "sensor_bounds": {
+            "flow_abs_l_min": 0.5,
+            "supply_abs_c": 0.1,
+            "return_abs_c": 0.1
+          }
+        }
+      ],
+      "reported_liquid_heat_kw": 8
+    },
+    {
+      "sample_id": "synthetic-2",
+      "duration_hours": 0.5,
+      "it_kw": 20,
+      "site_kw": 24,
+      "meter_bounds": {
+        "it_abs_kw": 0.05,
+        "site_abs_kw": 0.05
+      },
+      "loops": [
+        {
+          "loop_id": "water",
+          "flow_l_min": 46,
+          "supply_c": 20,
+          "return_c": 25,
+          "specific_heat_kj_kg_k": 4.186,
+          "density_kg_l": 1,
+          "sensor_bounds": {
+            "flow_abs_l_min": 0.5,
+            "supply_abs_c": 0.1,
+            "return_abs_c": 0.1
+          }
+        }
+      ],
+      "reported_liquid_heat_kw": 16
+    }
+  ]
+}
