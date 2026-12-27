@@ -33,3 +33,7 @@ Edit `example.json`. All power inputs ending in `_w` are watts; limits in kW. Se
 This is sensitivity analysis, not a live datacenter control system, thermal simulation, electrical design, cooling-system certification, or sizing recommendation. Actual draw is nonlinear and time-varying; PUE changes with weather and load; plumbing design requires pressure drop, coolant properties, pumps, safety margins, heat transfer, and qualified engineering. Excludes demand charges, facility allocation nuances, embodied carbon, and other cost components. Use measured inputs and appropriate safety procedures. No hardware accesses, paid services, or network requests.
 
 MIT • Saleh Aldwais, Ph.D.
+
+## QA coverage
+
+24 distinct unittest methods: idle/peak/load interpolation; facility/PUE arithmetic; power limit/headroom including exact equality; idle overload and max utilization; heat balance; pure-water flow; energy/cost/emissions; zero liquid and duration; utilization sweep and monotonicity; invalid, nonfinite and oversized inputs; valid and invalid CLI invocations. Synthetic scenarios only.
