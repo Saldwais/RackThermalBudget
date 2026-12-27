@@ -1,0 +1,1 @@
+{"servers":4,"accelerators_per_server":8,"accelerator_idle_w":80,"accelerator_full_w":600,"other_server_w":250,"rack_network_w":300,"utilization":0.75,"pue":1.2,"liquid_heat_fraction":0.8,"water_delta_c":10,"rack_power_limit_kw":20,"hours":720,"usd_per_kwh":0.12,"kg_co2e_per_kwh":0.35}
