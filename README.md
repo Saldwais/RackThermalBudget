@@ -57,3 +57,15 @@ Optional `loops` are synchronized observations, each with a unique `loop_id`, `f
 Reports include duration-weighted energy ratios, signed sensible heat, heat/IT residuals, reported heat differences and warnings for inconsistent scope (negative heat, heat outside IT range, site below IT). A warning is not proof of a faulty sensor; thermal storage, parasitic heat and meter boundaries can differ. Strict JSON rejects duplicate keys and nonfinite values. This mode is an audit, not a certification or cooling control system.
 
 **63 local tests**: 24 planning and 39 additional metered audit/CLI tests. The external [measured cooling and paired-meter validation](validation/real-metered-cooling.md) covers public research data, reports genuine mismatches, and distinguishes observed evidence from modeled properties. It needs network access only if external archives are not already available.
+
+## Workload schedules and time-of-use electricity
+
+```sh
+python rackbudget.py example.json --schedule schedule-example.json
+```
+
+The schedule is a JSON array of consecutive periods. Each period needs a unique `name`, positive `hours`, and `utilization` between 0 and 1. Optional `usd_per_kwh`, `kg_co2e_per_kwh`, and `pue` override the base scenario for that period. The sum of period hours replaces the base scenario's `hours` and cannot exceed 8,760. The report totals energy, cost, and emissions and identifies each period above the rack power limit, even when average power would be acceptable. The bundled day is synthetic.
+
+## Latest verification
+
+On December 30, 2026, `python3 -m unittest discover -v`: **67/67 tests passed**. See [verification results](validation/2026-12-30-development.md). The included schedule is synthetic. No physical rack or cooling measurements were made.

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "night",
+    "hours": 8,
+    "utilization": 0.2,
+    "usd_per_kwh": 0.06,
+    "pue": 1.1
+  },
+  {
+    "name": "day",
+    "hours": 10,
+    "utilization": 1.0,
+    "usd_per_kwh": 0.25,
+    "pue": 1.25
+  },
+  {
+    "name": "evening",
+    "hours": 6,
+    "utilization": 0.6
+  }
+]
