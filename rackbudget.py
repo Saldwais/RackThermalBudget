@@ -121,12 +121,68 @@ def sensitivity(r: Rack) -> list:
             for u in (0, .25, .5, .75, 1)]
 
 
+def scheduled(r: Rack, periods) -> dict:
+    """Aggregate consecutive workload periods; override the base duration."""
+    if not isinstance(periods, list) or not periods:
+        raise ValueError("schedule must be a nonempty JSON array of periods")
+    rows = []
+    names = set()
+    total_hours = 0.0
+    for i, period in enumerate(periods):
+        label = f"schedule period {i + 1}"
+        if not isinstance(period, dict):
+            raise ValueError(f"{label} must be an object")
+        required = {"name", "hours", "utilization"}
+        optional = {"usd_per_kwh", "kg_co2e_per_kwh", "pue"}
+        if not required <= set(period) or set(period) - required - optional:
+            raise ValueError(f"{label} requires name, hours, utilization; optional fields are usd_per_kwh, kg_co2e_per_kwh, pue")
+        name = period["name"]
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"{label} name must be a nonempty string")
+        name = name.strip()
+        if name in names:
+            raise ValueError(f"duplicate schedule period name: {name}")
+        names.add(name)
+        hours = number(period["hours"], label + " hours", 0, 8760)
+        if hours == 0:
+            raise ValueError(f"{label} hours must be greater than zero")
+        total_hours += hours
+        if total_hours > 8760:
+            raise ValueError("schedule duration must not exceed 8760 hours")
+        changes = {k: v for k, v in period.items() if k != "name"}
+        result = estimate(Rack(**{**asdict(r), **changes}))
+        rows.append({"name": name, "hours": hours,
+                     "utilization": period["utilization"], **result})
+
+    def total(key):
+        return math.fsum(row[key] for row in rows)
+
+    energy = total("site_energy_kwh")
+    cost = total("energy_cost_usd")
+    return {
+        "mode": "scheduled",
+        "hours": total_hours,
+        "periods": rows,
+        "it_energy_kwh": math.fsum(row["it_kw"] * row["hours"] for row in rows),
+        "site_energy_kwh": energy,
+        "energy_cost_usd": cost,
+        "estimated_emissions_kg_co2e": total("estimated_emissions_kg_co2e"),
+        "effective_usd_per_kwh": cost / energy if energy else None,
+        "maximum_it_kw": max(row["it_kw"] for row in rows),
+        "maximum_ideal_water_flow_l_min": max(row["ideal_water_flow_l_min"] for row in rows),
+        "over_limit_periods": [row["name"] for row in rows if not row["within_rack_limit"]],
+        "over_limit_hours": math.fsum(row["hours"] for row in rows if not row["within_rack_limit"]),
+        "within_rack_limit": all(row["within_rack_limit"] for row in rows),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", type=Path, help="JSON file matching Rack fields")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sweep", action="store_true", help="Show five utilization levels")
     mode.add_argument("--metered", action="store_true", help="Audit paired facility meters and optional liquid loops")
+    mode.add_argument("--schedule", type=Path, help="JSON array of workload periods; overrides the scenario hours")
     args = parser.parse_args(argv)
     try:
         payload = strict_json(args.scenario.read_text(encoding="utf-8"))
@@ -135,7 +191,10 @@ def main(argv=None):
             output = audit(payload)
         else:
             r = Rack(**payload)
-            output = sensitivity(r) if args.sweep else estimate(r)
+            if args.schedule is not None:
+                output = scheduled(r, strict_json(args.schedule.read_text(encoding="utf-8")))
+            else:
+                output = sensitivity(r) if args.sweep else estimate(r)
     except (ValueError, TypeError, OSError) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print(json.dumps(output, indent=2, allow_nan=False))
